@@ -1,0 +1,12 @@
+node_modules/
+.next/
+prisma/dev.db
+prisma/dev.db-journal
+.env
+*.log
+public/uploads/forms/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
