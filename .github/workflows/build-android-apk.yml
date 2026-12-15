@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Backend HTTPS URL for the Android APK (e.g. https://app.yourdomain.com)"
-        required: true
-        default: "http://10.0.2.2:3000"
+        description: "Optional fixed backend HTTPS URL (leave blank to use built-in connection launcher)"
+        required: false
+        default: ""
   push:
     branches: [main, master]
 
@@ -41,7 +41,7 @@ jobs:
 
       - name: Sync Capacitor Android config
         env:
-          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || 'http://10.0.2.2:3000' }}
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url }}
         run: npx cap sync android
 
       - name: Build Debug APK with Gradle

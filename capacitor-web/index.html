@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SlotCraft AI</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -14,41 +15,73 @@
       min-height: 100vh;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
     }
     .card {
-      max-width: 380px;
+      max-width: 400px;
       width: 100%;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 20px;
-      padding: 28px;
-      text-align: center;
-      box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .logo {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: #4f46e5;
       color: #fff;
       font-weight: 800;
-      font-size: 20px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    h1 { font-size: 18px; margin: 0 0 8px; }
-    p { font-size: 13px; color: #475569; line-height: 1.5; margin: 0 0 16px; }
-    code {
-      display: block;
-      background: #f1f5f9;
-      padding: 10px;
+    h1 { font-size: 18px; margin: 0; }
+    .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .status {
+      padding: 10px 12px;
       border-radius: 10px;
       font-size: 12px;
-      margin-bottom: 16px;
-      word-break: break-all;
+      margin-bottom: 14px;
+      line-height: 1.45;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .status.err {
+      background: #fff1f2;
+      color: #9f1239;
+      border-color: #fecdd3;
+    }
+    .status.ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 12px;
     }
     button {
       width: 100%;
@@ -59,18 +92,121 @@
       color: #fff;
       font-weight: 600;
       font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      margin-top: 8px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .presets {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .chip {
+      width: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="logo">SC</div>
-    <h1>SlotCraft AI Mobile</h1>
-    <p>
-      Could not reach the SlotCraft AI backend server. Ensure your server URL is reachable from this device (set <code>CAPACITOR_SERVER_URL</code> before syncing the APK).
-    </p>
-    <code>Default emulator URL: http://10.0.2.2:3000</code>
-    <button onclick="location.reload()">Retry Connection</button>
+    <div class="header">
+      <div class="logo">SC</div>
+      <div>
+        <h1>SlotCraft AI</h1>
+        <div class="sub">Appointment Booking Mobile App</div>
+      </div>
+    </div>
+
+    <div id="status" class="status">
+      Checking server connection...
+    </div>
+
+    <label for="serverUrl">Backend Server URL</label>
+    <input id="serverUrl" type="url" placeholder="http://10.27.250.54:3000" />
+
+    <button id="connectBtn" onclick="connectNow()">Connect & Open App</button>
+    <button class="secondary" onclick="openDirect()">Open Without Health Check</button>
+
+    <div class="presets">
+      <div>Quick Presets:</div>
+      <div class="chip-row">
+        <button class="chip" type="button" onclick="usePreset('http://10.27.250.54:3000')">PC Wi-Fi (10.27.250.54)</button>
+        <button class="chip" type="button" onclick="usePreset('http://10.0.2.2:3000')">Android Emulator</button>
+      </div>
+    </div>
   </div>
+
+  <script>
+    const DEFAULT_URL = "http://10.27.250.54:3000";
+    const input = document.getElementById("serverUrl");
+    const statusEl = document.getElementById("status");
+
+    function normalizeUrl(raw) {
+      return (raw || "").trim().replace(/\/+$/, "");
+    }
+
+    function usePreset(url) {
+      input.value = url;
+      connectNow();
+    }
+
+    function openDirect() {
+      const url = normalizeUrl(input.value) || DEFAULT_URL;
+      localStorage.setItem("slotcraft_server_url", url);
+      window.location.replace(url);
+    }
+
+    async function connectNow() {
+      const url = normalizeUrl(input.value) || DEFAULT_URL;
+      input.value = url;
+      localStorage.setItem("slotcraft_server_url", url);
+
+      statusEl.className = "status";
+      statusEl.textContent = "Connecting to " + url + "...";
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      try {
+        const res = await fetch(url + "/api/health", { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          statusEl.className = "status ok";
+          statusEl.textContent = "Connected! Loading SlotCraft AI...";
+          window.location.replace(url);
+          return;
+        }
+        statusEl.className = "status err";
+        statusEl.textContent = "Server responded with HTTP " + res.status + ". Check URL or tap 'Open Without Health Check'.";
+      } catch (e) {
+        clearTimeout(timer);
+        statusEl.className = "status err";
+        statusEl.innerHTML =
+          "Could not reach <strong>" + url + "</strong>.<br/>" +
+          "• Ensure your phone & PC are on the same Wi-Fi and the server is running.<br/>" +
+          "• Or enter your deployed <code>https://</code> server URL above.";
+      }
+    }
+
+    const saved = localStorage.getItem("slotcraft_server_url") || DEFAULT_URL;
+    input.value = saved;
+    connectNow();
+  </script>
 </body>
 </html>

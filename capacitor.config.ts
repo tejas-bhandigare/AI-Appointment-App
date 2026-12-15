@@ -1,18 +1,19 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-const serverUrl = process.env.CAPACITOR_SERVER_URL || "http://10.0.2.2:3000";
+const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim() || undefined;
 
 const config: CapacitorConfig = {
   appId: "com.slotcraft.booking",
   appName: "SlotCraft AI",
   webDir: "capacitor-web",
   server: {
-    url: serverUrl,
-    cleartext: serverUrl.startsWith("http://"),
-    androidScheme: "https",
+    ...(serverUrl ? { url: serverUrl } : {}),
+    cleartext: true,
+    androidScheme: "http",
+    allowNavigation: ["*"],
   },
   android: {
-    allowMixedContent: serverUrl.startsWith("http://"),
+    allowMixedContent: true,
     captureInput: true,
     webContentsDebuggingEnabled: true,
   },

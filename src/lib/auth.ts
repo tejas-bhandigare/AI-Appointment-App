@@ -44,11 +44,18 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   }
 }
 
+function useSecureCookies(): boolean {
+  if (process.env.APP_URL) {
+    return process.env.APP_URL.startsWith("https://");
+  }
+  return process.env.NODE_ENV === "production";
+}
+
 export function attachSessionCookie(response: NextResponse, token: string): void {
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: useSecureCookies(),
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
@@ -58,7 +65,7 @@ export function clearSessionCookie(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: useSecureCookies(),
     path: "/",
     maxAge: 0,
   });
