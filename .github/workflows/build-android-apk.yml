@@ -4,11 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Optional fixed backend HTTPS URL (leave blank to use built-in connection launcher)"
+        description: "Live HTTPS server URL (e.g. https://slotcraft-ai.onrender.com)"
         required: false
         default: ""
   push:
     branches: [main, master]
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -41,15 +44,28 @@ jobs:
 
       - name: Sync Capacitor Android config
         env:
-          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url }}
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || vars.APP_SERVER_URL }}
         run: npx cap sync android
 
       - name: Build Debug APK with Gradle
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Prepare direct SlotCraft-AI.apk file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SlotCraft-AI.apk
+
+      - name: Publish direct APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: SlotCraft AI Android APK (Latest)
+          body: |
+            Direct Android APK installer (no ZIP extraction needed).
+            Tap **SlotCraft-AI.apk** below to download and install directly on your phone.
+          files: SlotCraft-AI.apk
+
+      - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: slotcraft-ai-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: SlotCraft-AI.apk

@@ -1,0 +1,9 @@
+node_modules
+.next
+android
+.git
+.env
+prisma/dev.db
+docs
+tests
+tsconfig.tsbuildinfo

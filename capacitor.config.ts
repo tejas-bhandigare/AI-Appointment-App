@@ -3,6 +3,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const serverUrl =
   process.env.CAPACITOR_SERVER_URL?.trim() || "http://10.27.250.54:3000";
 
+const isHttps = serverUrl.startsWith("https://");
+
 const config: CapacitorConfig = {
   appId: "com.slotcraft.booking",
   appName: "SlotCraft AI",
@@ -10,8 +12,8 @@ const config: CapacitorConfig = {
   server: {
     url: serverUrl,
     errorPath: "offline.html",
-    cleartext: true,
-    androidScheme: "http",
+    cleartext: !isHttps,
+    androidScheme: isHttps ? "https" : "http",
     allowNavigation: ["*"],
   },
   android: {

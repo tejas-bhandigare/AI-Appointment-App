@@ -1,14 +1,14 @@
-FROM node:22-alpine AS base
+FROM node:22-alpine
+RUN apk add --no-cache openssl
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
-COPY . .
-RUN npx prisma generate
-RUN npm run build
 
-FROM node:22-alpine AS runner
-WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
+RUN npx prisma generate && npm run build
+
 ENV NODE_ENV=production
-COPY --from=base /app ./
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+CMD ["/app/docker-entrypoint.sh"]
