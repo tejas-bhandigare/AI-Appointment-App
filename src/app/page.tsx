@@ -78,6 +78,15 @@ export default async function HomePage() {
           })}
         </section>
       </main>
+
+      <footer className="border-t border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-3">
+        <span>SlotCraft AI · Multi-Tenant Appointment Booking SaaS</span>
+        <div className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-slate-800">Terms of Service</Link>
+          <Link href="/delete-account" className="hover:text-slate-800">Delete Account</Link>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlotCraft AI — All Connected Screen Designs &amp; Working Functionality</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Inter, system-ui, sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
+    header { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: #4f46e5; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .brand h1 { font-size: 15px; font-weight: 800; }
+    .brand p { font-size: 11.5px; color: #64748b; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .layout { flex: 1; display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+    aside { background: #fff; border-right: 1px solid #e2e8f0; padding: 12px; overflow-y: auto; max-height: calc(100vh - 60px); position: sticky; top: 60px; }
+    .nav-item { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; padding: 8px 10px; border-radius: 9px; cursor: pointer; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #334155; }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; font-weight: 700; }
+    .nav-num { font-family: Consolas, monospace; font-size: 10.5px; opacity: 0.7; }
+    main { padding: 20px 24px; max-width: 1120px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 12px -6px rgba(15,23,42,0.08); }
+    .spec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; }
+    .route-code { font-family: Consolas, monospace; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 6px; color: #0f172a; }
+    h2.title { font-size: 20px; font-weight: 800; margin-top: 6px; }
+    .summary { font-size: 13.5px; color: #475569; line-height: 1.5; margin-bottom: 12px; }
+    .conn-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .conn-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+    .conn-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .conn-pill { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 7px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; cursor: pointer; }
+    .conn-pill.static { border-color: #cbd5e1; background: #fff; color: #475569; cursor: default; }
+    .stage-box { border: 1px solid #cbd5e1; border-radius: 12px; background: #f1f5f9; padding: 18px; }
+    .stage-frame { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; max-width: 780px; margin: 0 auto; box-shadow: 0 10px 24px -10px rgba(15,23,42,0.16); transition: max-width 0.2s; }
+    .stage-frame.mobile { max-width: 375px; border: 6px solid #1e293b; border-radius: 24px; }
+    .vp-toggle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: #475569; font-weight: 600; }
+    .grid-features { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+    .feat-list { padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.55; }
+    .feat-list li { margin-bottom: 5px; }
+    .api-box { font-family: Consolas, monospace; font-size: 11.5px; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px; line-height: 1.5; }
+    /* Mini Wireframes */
+    .wf-nav { display: flex; justify-content: space-between; font-size: 11px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .wf-hero { text-align: center; padding: 12px; background: #eef2ff; border-radius: 9px; margin-bottom: 10px; font-size: 12px; }
+    .wf-hero p { font-size: 10.5px; color: #475569; margin: 4px 0 8px; }
+    .wf-btns span { display: inline-block; font-size: 10px; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; margin: 0 3px; font-weight: 600; }
+    .wf-btns span.p { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .wf-4col, .wf-3col, .wf-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .wf-3col { grid-template-columns: repeat(3, 1fr); }
+    .wf-4col i, .wf-3col i, .wf-kpis i { font-style: normal; font-size: 10.5px; font-weight: 700; text-align: center; padding: 8px 6px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; }
+    .wf-3col i.on { border-color: #4f46e5; background: #eef2ff; color: #3730a3; }
+    .wf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11.5px; }
+    .wf-split > div, .wf-center { border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px; background: #f8fafc; }
+    .wf-center { max-width: 420px; margin: 0 auto; text-align: center; }
+    .inp { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; font-size: 11px; color: #475569; margin: 6px 0; text-align: left; }
+    .btn { background: #4f46e5; color: #fff; border-radius: 7px; padding: 7px 10px; font-size: 11px; font-weight: 700; margin-top: 6px; text-align: center; }
+    .btn-sm { display: inline-block; background: #4f46e5; color: #fff; border-radius: 5px; padding: 3px 7px; font-size: 10px; font-weight: 700; }
+    .chip { display: inline-block; background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 6px; font-size: 10px; margin: 2px; }
+    .ok { display: inline-block; background: #d1fae5; color: #065f46; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; }
+    .seg, .wf-tabs, .wf-steps { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+    .seg span, .wf-tabs span, .wf-steps i { flex: 1; font-style: normal; font-size: 10.5px; padding: 5px; text-align: center; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; }
+    .seg span.on, .wf-tabs span.on, .wf-steps i.on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .wf-shell { display: grid; grid-template-columns: 115px 1fr; gap: 10px; font-size: 11px; }
+    .wf-shell aside { position: static; max-height: none; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; line-height: 1.65; font-weight: 600; color: #475569; }
+    .wf-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
+    .wf-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wf-cards > div, .box { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 9px; font-size: 11px; margin-top: 6px; }
+    .hero-mini { background: #4f46e5; color: #fff; padding: 14px 10px; border-radius: 8px; font-weight: 700; text-align: center; margin-top: 6px; }
+    .wf-builder { display: grid; grid-template-columns: 115px 1fr 130px; gap: 8px; font-size: 10.5px; }
+    .wf-builder > div { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; background: #f8fafc; }
+    .flow-overview { display: flex; flex-direction: column; gap: 14px; }
+    .flow-lane { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; }
+    .flow-lane h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; }
+    .flow-nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
+    .flow-card { border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 11px; background: #f8fafc; cursor: pointer; text-align: left; }
+    .flow-card:hover { border-color: #4f46e5; background: #eef2ff; }
+    .flow-card b { font-size: 12px; display: block; color: #0f172a; }
+    .flow-card code { font-size: 10px; color: #4338ca; display: block; margin: 3px 0; }
+    .flow-card small { font-size: 10.5px; color: #475569; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static; max-height: none; } .conn-bar, .grid-features { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SC</div>
+      <div>
+        <h1>SlotCraft AI — All Connected UI Designs &amp; Functionality</h1>
+        <p>Interactive screen atlas covering all 25+ implemented routes, screen connections, APIs &amp; workflows</p>
+      </div>
+    </div>
+    <div class="tabs" id="group-tabs"></div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar"></aside>
+    <main id="main"></main>
+  </div>
+
+  <script>
+    const GROUPS = [{"id":"auth","label":"Entry & Auth (7)","color":"#0284c7","bg":"#f0f9ff"},{"id":"owner","label":"Business Owner (13)","color":"#4f46e5","bg":"#eef2ff"},{"id":"staff","label":"Staff Scoped (4 Core)","color":"#d97706","bg":"#fffbeb"},{"id":"customer","label":"Customer & Booking (4 Routes / 7 Steps)","color":"#059669","bg":"#ecfdf5"},{"id":"admin","label":"Platform Admin (1 Console)","color":"#7c3aed","bg":"#f5f3ff"}];
+    const SCREENS = [{"id":"landing","num":"01","group":"auth","name":"Public Landing Page","route":"/","roles":"Public (Unauthenticated)","from":["Direct entry / App launch"],"to":["login","register"],"api":"Server check: getSessionUser() -> getHomeRouteForRole()","summary":"Entry storefront introducing SlotCraft AI multi-industry booking SaaS with Sign In and Get Started CTAs plus 4 role highlight cards.","features":["Automatically redirects logged-in users straight to /onboarding, /dashboard, /customer/dashboard, or /admin","Highlights Business Owner, Staff Member, Customer Portal, and Platform Admin capabilities","Direct role registration shortcuts (?type=BUSINESS_OWNER and ?type=CUSTOMER)"],"wireframe":"<div class=\"wf-nav\"><b>SC SlotCraft AI</b><span>Sign in · Get Started</span></div><div class=\"wf-hero\"><b>AI-Powered Appointment Booking</b><p>Multi-tenant SaaS for clinics, salons, fitness &amp; consulting</p><div class=\"wf-btns\"><span class=\"p\">Create Business</span><span>Customer Signup</span></div></div><div class=\"wf-4col\"><i>Owner</i><i>Staff</i><i>Customer</i><i>Admin</i></div>"},{"id":"login","num":"02","group":"auth","name":"Sign In","route":"/login","roles":"All 4 Roles","from":["landing","register","reset-password"],"to":["onboarding","dashboard","customer-dashboard","admin","forgot-password"],"api":"POST /api/auth/login","summary":"Split-pane sign-in screen validating credentials, issuing HTTP-only slotcraft_session JWT cookies, and routing by user role.","features":["Includes Quick-Fill seeded demo role accounts (Owner, 2 Staff profiles, Customer, Admin)","Show/hide password toggle and link to /forgot-password","Blocks disabled staff or suspended accounts and redirects cleanly on login"],"wireframe":"<div class=\"wf-split\"><div><b>Welcome Back</b><p>Quick Fill Demo Accounts:</p><span class=\"chip\">Owner (PeakFit)</span><span class=\"chip\">Staff (Vikram)</span><span class=\"chip\">Customer (Rohan)</span></div><div><b>Sign In</b><div class=\"inp\">email@domain.com</div><div class=\"inp\">••••••••</div><div class=\"btn\">Sign In →</div></div></div>"},{"id":"register","num":"03","group":"auth","name":"Account Registration","route":"/register","roles":"Business Owner · Customer","from":["landing","login"],"to":["onboarding","customer-dashboard","verify-email"],"api":"POST /api/auth/register","summary":"Dual-role signup form provisioning either a new Business Owner tenant workspace or a Customer account.","features":["Role toggle between Business Owner and Customer (?type= preselection supported)","Creates isolated Business record for Owners and sends email verification token to Dev Outbox","Redirects new Business Owners to /onboarding and Customers to /customer/dashboard"],"wireframe":"<div class=\"wf-center\"><b>Create Account</b><div class=\"seg\"><span class=\"on\">Business Owner</span><span>Customer</span></div><div class=\"inp\">Full Name</div><div class=\"inp\">Email &amp; Timezone</div><div class=\"inp\">Password</div><div class=\"btn\">Create Account →</div></div>"},{"id":"forgot-password","num":"04","group":"auth","name":"Forgot Password","route":"/forgot-password","roles":"All Roles","from":["login"],"to":["reset-password","login"],"api":"POST /api/auth/forgot-password","summary":"Self-service password recovery request screen generating hashed time-limited reset tokens.","features":["Generates PasswordResetToken hash and dispatches recovery link to /api/outbox","Prevents account enumeration with consistent confirmation banner","Links straight back to /login or test reset flow"],"wireframe":"<div class=\"wf-center\"><b>Forgot Password</b><p>Enter email to receive reset link</p><div class=\"inp\">user@example.com</div><div class=\"btn\">Send Reset Link</div><small>← Back to Sign In</small></div>"},{"id":"reset-password","num":"05","group":"auth","name":"Reset Password","route":"/reset-password","roles":"All Roles","from":["forgot-password"],"to":["login"],"api":"POST /api/auth/reset-password","summary":"Validates reset token from URL query and sets a newly salted scrypt password hash.","features":["Reads ?token= from URL and enforces expiration and single-use invalidation","Updates User.passwordHash securely and links straight to /login"],"wireframe":"<div class=\"wf-center\"><b>Set New Password</b><div class=\"inp\">New Password (8+ chars)</div><div class=\"inp\">Confirm Password</div><div class=\"btn\">Update Password →</div></div>"},{"id":"verify-email","num":"06","group":"auth","name":"Email Verification & Dev Outbox","route":"/verify-email","roles":"All Authenticated Roles","from":["register","dashboard"],"to":["dashboard","customer-dashboard","login"],"api":"GET/POST /api/auth/verify-email · GET /api/outbox","summary":"Confirms email ownership via verification token and exposes the built-in Dev Outbox for testing.","features":["Consumes EmailVerificationToken (?token=) and sets User.emailVerifiedAt","Supports 1-click Resend Verification from AppShell's unverified warning banner","Displays Dev Outbox emails/tokens for local QA without external SMTP"],"wireframe":"<div class=\"wf-center\"><b>Email Verification</b><span class=\"ok\">✓ Token Verified / Resend Ready</span><div class=\"box\">Dev Outbox Links &amp; Tokens Preview</div><div class=\"btn\">Continue to Workspace →</div></div>"},{"id":"accept-invite","num":"07","group":"auth","name":"Staff Invite Activation","route":"/accept-invite","roles":"Invited Staff","from":["staff"],"to":["dashboard"],"api":"POST /api/staff/accept-invite","summary":"Invite-only onboarding page where a staff member activates their pre-provisioned account under a business.","features":["Validates hashed StaffProfile.inviteTokenHash and sets staff password","Marks emailVerifiedAt, flips inviteStatus INVITED -> ACTIVE, and sets session cookie","Routes directly into the scoped Staff Dashboard (/dashboard)"],"wireframe":"<div class=\"wf-center\"><b>Join Team Workspace</b><p>Accept Staff Invitation (?token=...)</p><div class=\"inp\">Confirm Name &amp; Set Password</div><div class=\"btn\">Activate Staff Access →</div></div>"},{"id":"onboarding","num":"08","group":"owner","name":"4-Step Business Onboarding","route":"/onboarding","roles":"Business Owner","from":["register","login"],"to":["dashboard","forms"],"api":"GET/POST /api/onboarding","summary":"Guided 4-step wizard taking newly registered Business Owners from zero setup to a live bookable storefront.","features":["Steps: 1. Business Info & Industry -> 2. Booking Slug & Brand Color -> 3. Hours & First Service -> 4. Form Starter","Persists onboardingStep & draft safely across reloads","Marks onboardingCompleted = true and launches /dashboard or /forms"],"wireframe":"<div class=\"wf-steps\"><i>1. Info</i><i class=\"on\">2. Link</i><i>3. Service</i><i>4. Form</i></div><div class=\"wf-center\"><b>Booking URL Slug &amp; Brand</b><div class=\"inp\">/book/peakfit-studio</div><div class=\"inp\">Brand Color #4F46E5 · Timezone</div><div class=\"btn\">Save &amp; Continue →</div></div>"},{"id":"dashboard","num":"09","group":"owner","name":"Owner & Staff Dashboard","route":"/dashboard","roles":"Business Owner · Staff (Scoped)","from":["login","onboarding","accept-invite"],"to":["appointments","services","forms","calendar","staff","customers","ai-assistant","analytics","settings","book-storefront"],"api":"getBusinessDashboardData() · /api/notifications","summary":"Central AppShell workspace hub displaying role-scoped KPIs, booking preview, notification drawer, and quick navigation.","features":["KPI cards: Visible Bookings, Confirmed, Pending Review, and Active Staff","Owners get 11 full sidebar modules + Tenant Slug & Subscription Tier badges","Staff see active permission pills (View All / Assigned, Contact Visibility, Availability, Services)"],"wireframe":"<div class=\"wf-shell\"><aside>Dashboard<br/>Bookings<br/>Calendar<br/>Services<br/>Forms<br/>AI · Settings</aside><div><div class=\"wf-kpis\"><i>Bookings</i><i>Confirmed</i><i>Pending</i><i>Staff</i></div><div class=\"box\">Recent Bookings Preview + Public Link /book/slug</div></div></div>"},{"id":"business-profile","num":"10","group":"owner","name":"Business Profile & Branding","route":"/business-profile","roles":"Business Owner Only","from":["dashboard"],"to":["book-storefront","dashboard"],"api":"GET/PATCH /api/business/profile","summary":"Dual-column identity editor paired with a live preview of the customer storefront header.","features":["Edits name, unique /book/<slug> URL, industry, timezone, currency, phone, email, and address","Brand accent hex color picker updates storefront header preview in real time","Direct external link to open live /book/[businessSlug] storefront"],"wireframe":"<div class=\"wf-split\"><div><b>Edit Profile</b><div class=\"inp\">Name · Slug · Industry</div><div class=\"inp\">Color #4F46E5 · Timezone</div><div class=\"btn\">Save Changes</div></div><div><b>Storefront Header Preview</b><div class=\"hero-mini\">PeakFit Studio · Open Storefront ↗</div></div></div>"},{"id":"services","num":"11","group":"owner","name":"Services & Booking Rules","route":"/services","roles":"Business Owner (+ Staff if canEditServices)","from":["dashboard"],"to":["form-builder","calendar"],"api":"GET/POST /api/services · PATCH/DELETE /api/services/[serviceId]","summary":"Service catalog editor defining durations, prices, scheduling buffers, booking caps, and linked custom forms.","features":["Configures durationMin, priceCents, currency, and autoConfirm vs manual approval","Sets bufferBeforeMin, bufferAfterMin, maxBookingsPerDay, advanceBookingDays, and cancellationPolicyHours","Attaches any published/draft AppointmentForm from Form Builder to the service"],"wireframe":"<div class=\"wf-topbar\"><b>Services (4)</b><span class=\"btn-sm\">+ New Service</span></div><div class=\"wf-cards\"><div><b>1-on-1 Coaching</b><p>45m · $60 · Auto-Confirm · Buffer 10m</p></div><div><b>Injury Rehab Consult</b><p>60m · $85 · Linked Form: Intake</p></div></div>"},{"id":"forms","num":"12","group":"owner","name":"Form Library & Templates","route":"/forms","roles":"Business Owner Only","from":["dashboard","onboarding","ai-assistant"],"to":["form-builder","public-form"],"api":"GET/POST /api/forms · GET /api/templates","summary":"Manages custom intake forms with 6 ready-made industry templates, blank creation, and plan quota enforcement.","features":["Launch from Blank or 6 industry templates (Healthcare, Salon, Fitness, Business, Education, General)","Shows Draft vs Published version status, response counts, and direct public links","Clicking any form opens the Drag-and-Drop Visual Form Builder (/forms/[formId])"],"wireframe":"<div class=\"wf-topbar\"><b>Form Library</b><span class=\"btn-sm\">+ Blank Form</span></div><div class=\"wf-3col\"><i>Doctor Intake</i><i>Salon Booking</i><i>Fitness Assess</i></div><div class=\"box\">Saved Forms List (Title, Version, Published URL, Open Builder →)</div>"},{"id":"form-builder","num":"13","group":"owner","name":"Visual Drag-and-Drop Form Builder","route":"/forms/[formId]","roles":"Business Owner Only","from":["forms","ai-assistant","services"],"to":["public-form","book-storefront","forms"],"api":"GET/PATCH/DELETE /api/forms/[formId] · POST .../publish · GET .../submissions","summary":"Schema-driven flagship form designer with 17 field types, live Desktop/Mobile preview, PNG QR export, and submission viewer.","features":["Left Palette: 17 field types (Short/Long Text, Email, Phone, Number, Dropdown, Multi/Single Select, Date/Time/DateTime, File/Image Upload, Checkbox, Address, Yes/No, Instructions)","Center Drag/Drop Canvas + Right Property Inspector (label, description, placeholder, required, validation, options, duplicate, delete)","Live Desktop (100%) / Mobile (375px) Preview tab, Submissions tab, and Publish Modal with Share Link + PNG QR code"],"wireframe":"<div class=\"wf-builder\"><div><b>17 Fields</b><br/>Text · Email<br/>Select · Date<br/>File · Yes/No</div><div><b>Drag Canvas</b><div class=\"inp\">Full Name *</div><div class=\"inp\">Goal Select *</div><div class=\"inp\">Upload File</div></div><div><b>Inspector + QR</b><br/>Required: ON<br/>Desktop / Mobile<br/><span class=\"btn-sm\">Publish + QR</span></div></div>"},{"id":"appointments","num":"14","group":"owner","name":"Appointments Management","route":"/appointments","roles":"Business Owner · Staff (Permission-Scoped)","from":["dashboard","calendar","customers"],"to":["calendar","customers"],"api":"GET /api/appointments · PATCH /api/appointments/[appointmentId]","summary":"Central operational booking inbox for filtering, approving, rescheduling, completing, and annotating appointments.","features":["Filter by status (ALL, PENDING, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW) and search query","Actions: Accept, Reject, Reschedule (date/time), Mark Completed, Mark No-Show, Cancel","Detail drawer displays submitted custom form answers/files and private internalNotes"],"wireframe":"<div class=\"wf-tabs\"><span class=\"on\">All</span><span>Pending</span><span>Confirmed</span><span>Completed</span></div><div class=\"wf-split\"><div><b>#APT-8492 · Rohan</b><p>45m Coaching · Tomorrow 10:00</p><span class=\"btn-sm\">Accept</span> <span class=\"chip\">Complete</span></div><div><b>Details &amp; Form Answers</b><p>Intake JSON + Internal Notes</p></div></div>"},{"id":"calendar","num":"15","group":"owner","name":"Calendar & Availability Scheduler","route":"/calendar","roles":"Business Owner · Staff (Own Availability)","from":["dashboard","appointments","staff"],"to":["appointments"],"api":"GET/PUT /api/calendar/availability · GET/POST/DELETE /api/calendar/blocked","summary":"Multi-view scheduling board supporting Day/Week/Month views, weekly recurring hours, break windows, and blocked holidays.","features":["Switch between Day, Week, and Month views with staff-level event filtering","Configure business-wide or per-staff recurring AvailabilitySchedule (open days, start/end, breakStart/breakEnd)","Add or delete BlockedTime ranges for holidays, vacations, and manual time-off"],"wireframe":"<div class=\"wf-tabs\"><span class=\"on\">Day</span><span>Week</span><span>Month</span><span>+ Block Date</span></div><div class=\"wf-split\"><div><b>Schedule Grid</b><p>09:00–13:00 Open · 13:00–14:00 Break<br/>10:00 #APT-8492 Rohan</p></div><div><b>Weekly Hours &amp; Holidays</b><p>Mon–Sat Rules · Blocked Dec 25</p></div></div>"},{"id":"staff","num":"16","group":"owner","name":"Staff Management & Permissions","route":"/staff","roles":"Business Owner (Full) · Staff (Self Profile)","from":["dashboard"],"to":["accept-invite","calendar"],"api":"GET/POST /api/staff · PATCH /api/staff/[staffId] · PATCH /api/staff/me","summary":"Dual-mode screen: Owners invite/configure team permissions while Staff edit their own bio, title, phone, and timezone.","features":["Owner invites staff via email token and toggles 4 flags: canViewAllAppointments, canViewCustomerContact, canManageAvailability, canEditServices","Supports disabling/re-enabling staff accounts immediately blocking login","Staff view shows My Staff Profile form + read-only summary of owner-granted permissions"],"wireframe":"<div class=\"wf-topbar\"><b>Team Roster (3)</b><span class=\"btn-sm\">+ Invite Staff</span></div><div class=\"wf-cards\"><div><b>Vikram Nair (Active)</b><p>Assigned Only · View Contact: ON · Manage Hours: ON</p></div><div><b>Kabir Shah (Active)</b><p>View Contact: OFF (Masked) · Edit Services: OFF</p></div></div>"},{"id":"customers","num":"17","group":"owner","name":"Customer CRM Directory","route":"/customers","roles":"Business Owner · Staff (Contact-Gated)","from":["dashboard","appointments"],"to":["appointments"],"api":"GET /api/customers · GET/PATCH /api/customers/[customerId]","summary":"Tenant-isolated CRM showing repeat customer badges, visit counts, appointment history, intake responses, and owner notes.","features":["Search by name/email and automatically flag Repeat Customers (2+ bookings)","Detail panel shows past appointments, submitted form answers, and private business CRM notes","Strictly masks email/phone, form answers, and notes if Staff has canViewCustomerContact = false"],"wireframe":"<div class=\"wf-split\"><div><b>Customers (Search)</b><p><b>Rohan Mehta</b> <span class=\"ok\">Repeat (3)</span></p><p>Ananya Sen (1 visit)</p></div><div><b>Customer History &amp; Notes</b><p>Past Forms · Total Spend · Internal CRM Notes</p></div></div>"},{"id":"ai-assistant","num":"18","group":"owner","name":"AI Studio (Generator, Q&A & Automation)","route":"/ai-assistant","roles":"Business Owner Only","from":["dashboard","forms"],"to":["form-builder","analytics"],"api":"POST /api/ai/generate-form · .../business-assistant · GET .../recommendations · GET/POST .../automation","summary":"Four-mode AI studio providing draft form generation, data-grounded analytics Q&A, 5-category recommendations, and automation rules.","features":["AI Form Generator converts natural-language prompts into draft forms saved for owner review before publishing","AI Business Insights answers metrics questions strictly from the owner's isolated database records","Recommendations & Automation tabs track low-utilization slots, unused capacity, reminders, and follow-up sweeps"],"wireframe":"<div class=\"wf-tabs\"><span class=\"on\">Form Generator</span><span>Insights Chat</span><span>Recommendations</span><span>Automation</span></div><div class=\"box\">Prompt: \"Fitness studio intake...\" → Draft 7 Fields Created → <b>Edit in Form Builder →</b></div>"},{"id":"analytics","num":"19","group":"owner","name":"Business Analytics & AI Quota","route":"/analytics","roles":"Business Owner Only","from":["dashboard","ai-assistant"],"to":["settings"],"api":"GET /api/analytics · GET /api/ai/usage","summary":"Performance dashboard reporting booking volumes, status outcomes, popular services, peak booking days, and monthly AI usage.","features":["Aggregates total bookings, confirmed/completed/cancelled/no-show rates, and gross revenue","Breaks down top services by booking count and bookings by day of week","Tracks monthly AI requests against subscription tier AI limit"],"wireframe":"<div class=\"wf-kpis\"><i>Bookings</i><i>Completed %</i><i>Cancel Rate</i><i>AI 12/150</i></div><div class=\"wf-split\"><div class=\"box\">Service Popularity Bars</div><div class=\"box\">Peak Days Distribution</div></div>"},{"id":"settings","num":"20","group":"owner","name":"Settings, SaaS Billing, Audit & Backup","route":"/settings","roles":"Business Owner Only","from":["dashboard","analytics"],"to":["dashboard"],"api":"GET/POST /api/billing/subscribe · GET /api/payments · POST /api/payments/[id]/refund · GET /api/audit-logs · /api/backup","summary":"Workspace administration console handling SaaS plan upgrades, transaction ledger & refunds, tenant audit logs, and JSON backups.","features":["Compare Free, Pro, and Business plan quotas with Monthly/Annual upgrade checkout","View customer & subscription payments and trigger partial/full refunds","Inspect tenant-scoped AuditLog stream and export full business data JSON backup"],"wireframe":"<div class=\"wf-3col\"><i>FREE Plan</i><i class=\"on\">PRO Active</i><i>BUSINESS</i></div><div class=\"wf-split\"><div class=\"box\">Payment Ledger + Refund Button</div><div class=\"box\">Tenant AuditLog &amp; Export JSON Backup</div></div>"},{"id":"staff-portal","num":"21","group":"staff","name":"Staff Workspace & Permission Boundaries","route":"/dashboard · /appointments · /calendar · /customers · /staff · (/services)","roles":"Staff Member (Scoped)","from":["accept-invite","login"],"to":["appointments","calendar","customers","staff"],"api":"resolveTenantContext() + 4 StaffProfile Flags","summary":"Dedicated scoped navigation built by getWorkspaceNavItems() exposing only permitted modules inside one assigned business.","features":["canViewAllAppointments=false hides colleagues' bookings across Dashboard, Appointments & Calendar","canViewCustomerContact=false redacts email/phone, form answers & internal notes on Appointments & CRM","canManageAvailability controls weekly schedule/holiday edits; /forms, /ai-assistant, /analytics, /settings, /admin blocked (403)"],"wireframe":"<div class=\"wf-shell\"><aside>Dashboard<br/>Appointments<br/>Calendar<br/>Customers<br/>My Profile</aside><div><span class=\"chip\">Assigned Only</span> <span class=\"chip\">Contacts Masked</span><div class=\"box\">Own Schedule &amp; Scoped Appointments Queue</div></div></div>"},{"id":"book-storefront","num":"22","group":"customer","name":"Public Booking Storefront + 5-Step Wizard + AI","route":"/book/[businessSlug]","roles":"Public / Customer","from":["business-profile","forms","customer-dashboard"],"to":["public-form","customer-dashboard","login"],"api":"GET /api/public/businesses/[slug] · GET .../availability · POST .../book · POST /api/ai/booking-assistant","summary":"Customer-facing mobile-first booking experience combining branded header, live AI Booking Assistant, and a 5-step booking wizard.","features":["Step 1 Service & Staff -> Step 2 Contact + Dynamic 17-Field Intake Form -> Step 3 Timezone Live Slot Picker","Step 4 Policy Review & Optional Online Checkout -> Step 5 #APT-... Confirmation + .ics Calendar download","Floating AI Booking Assistant suggests services and real open dates/slots without inventing availability"],"wireframe":"<div class=\"wf-steps\"><i class=\"on\">1. Service</i><i>2. Form</i><i>3. Slots</i><i>4. Pay</i><i>5. #APT</i></div><div class=\"wf-split\"><div><b>Services + Timezone Slot Grid</b><p>09:00 · 10:30 · 14:00 (Asia/Kolkata)</p></div><div><b>AI Booking Assistant</b><p>\"What open slots tomorrow?\" -> Live slots</p></div></div>"},{"id":"public-form","num":"23","group":"customer","name":"Standalone Published Form Page","route":"/book/[businessSlug]/[formSlug]","roles":"Public / Customer","from":["form-builder","forms","book-storefront"],"to":["book-storefront","customer-dashboard"],"api":"GET /api/public/forms/[businessSlug]/[formSlug] · POST .../submit","summary":"Direct shareable / QR-linked intake form endpoint rendering any published form schema dynamically.","features":["Validates all 17 field types dynamically with 5MB magic-byte-verified file/image uploads","Stores versioned FormSubmission linked to the form & business tenant","Links straight into full appointment slot booking at /book/[businessSlug]"],"wireframe":"<div class=\"wf-center\"><b>Published Form: PeakFit Intake</b><div class=\"inp\">Dynamic Field 1..N (17 types)</div><div class=\"inp\">File / Image Upload Dropzone</div><div class=\"btn\">Submit Response / Continue Booking →</div></div>"},{"id":"customer-dashboard","num":"24","group":"customer","name":"Customer My Appointments Portal","route":"/customer/dashboard","roles":"Customer Only","from":["login","register","book-storefront"],"to":["customer-profile","book-storefront"],"api":"GET /api/customer/appointments · PATCH/DELETE /api/customer/appointments/[appointmentId]","summary":"Self-service booking hub showing only the signed-in customer's appointments across businesses with live Reschedule & Cancel.","features":["Separated into Upcoming, Past / Completed, and Cancelled tabs with status & payment badges","Reschedule modal fetches live slots; Cancel modal enforces business cancellationPolicyHours cutoff","Customer isolation strictly blocks viewing other customers' bookings or business internalNotes"],"wireframe":"<div class=\"wf-tabs\"><span class=\"on\">Upcoming (2)</span><span>Past (3)</span><span>Cancelled</span></div><div class=\"wf-cards\"><div><b>1-on-1 Coaching · PeakFit Studio</b><p>#APT-8492 · Confirmed · Tomorrow 10:00</p><span class=\"btn-sm\">Reschedule</span> <span class=\"chip\">Cancel</span></div></div>"},{"id":"customer-profile","num":"25","group":"customer","name":"Customer Profile & Notification Settings","route":"/customer/profile","roles":"Customer Only","from":["customer-dashboard"],"to":["customer-dashboard"],"api":"GET/PATCH /api/customer/profile · POST /api/auth/change-password","summary":"Personal settings portal for contact details, default address, timezone, reminder preferences, and password changes.","features":["Updates name, phone, timezone, and saved defaultAddress used when booking","Toggles emailReminders and inAppReminders preferences","Verified password change workflow backed by /api/auth/change-password"],"wireframe":"<div class=\"wf-split\"><div><b>Personal Profile</b><div class=\"inp\">Name · Phone · Timezone · Address</div><span class=\"chip\">Email Reminders: ON</span><div class=\"btn\">Save Profile</div></div><div><b>Change Password</b><div class=\"inp\">Current · New Password</div><div class=\"btn\">Update</div></div></div>"},{"id":"admin","num":"26","group":"admin","name":"Platform Admin Command Center","route":"/admin","roles":"Platform Admin Only","from":["login"],"to":["login"],"api":"GET /api/admin/overview · PATCH /api/admin/businesses/[id] · .../users/[id] · .../plans/[tier] · /api/health · /api/audit-logs","summary":"Global SaaS governance dashboard monitoring all registered tenants, user accounts, dynamic plan limits, audit logs, and DB health.","features":["Displays registered/active businesses, user totals, role breakdown, and live /api/health DB latency","Suspends or activates businesses and enables or disables non-admin user accounts","Dynamically configures FREE, PRO, BUSINESS PlanConfig limits & pricing and audits platform-wide AuditLogs"],"wireframe":"<div class=\"wf-kpis\"><i>Businesses</i><i>Active</i><i>Users</i><i>DB OK</i></div><div class=\"wf-split\"><div class=\"box\">Tenants Table [Suspend/Activate] + Users Moderation</div><div class=\"box\">Editable PlanConfig (Free/Pro/Business) + Global AuditLog</div></div>"}];
+    const BY_ID = Object.fromEntries(SCREENS.map(s => [s.id, s]));
+    const GROUP_BY_ID = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+
+    let activeGroup = "map";
+    let activeScreenId = SCREENS[0].id;
+    let viewport = "desktop";
+
+    function selectGroup(g) {
+      activeGroup = g;
+      if (g !== "map") {
+        const first = SCREENS.find(s => s.group === g);
+        if (first) activeScreenId = first.id;
+      }
+      render();
+    }
+
+    function selectScreen(id) {
+      const s = BY_ID[id];
+      if (!s) return;
+      activeGroup = s.group;
+      activeScreenId = id;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleVp(vp) {
+      viewport = vp;
+      render();
+    }
+
+    function pillHtml(ids) {
+      return ids.map(id => {
+        const t = BY_ID[id];
+        if (!t) return '<span class="conn-pill static">' + id + '</span>';
+        return '<button class="conn-pill" onclick="selectScreen(\'' + t.id + '\')">' + t.num + '. ' + t.name + '</button>';
+      }).join('');
+    }
+
+    function render() {
+      const tabsEl = document.getElementById("group-tabs");
+      tabsEl.innerHTML =
+        '<button class="tab-btn ' + (activeGroup === "map" ? "active" : "") + '" onclick="selectGroup(\'map\')">Connected Map (All)</button>' +
+        GROUPS.map(g =>
+          '<button class="tab-btn ' + (activeGroup === g.id ? "active" : "") + '" onclick="selectGroup(\'' + g.id + '\')">' + g.label + '</button>'
+        ).join("");
+
+      const sideList = activeGroup === "map" ? SCREENS : SCREENS.filter(s => s.group === activeGroup);
+      document.getElementById("sidebar").innerHTML =
+        '<div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin:0 0 8px 6px;">Screens (' + sideList.length + ')</div>' +
+        sideList.map(s =>
+          '<button class="nav-item ' + (activeGroup !== "map" && activeScreenId === s.id ? "active" : "") + '" onclick="selectScreen(\'' + s.id + '\')">' +
+          '<span>' + s.name + '</span><span class="nav-num">' + s.num + '</span></button>'
+        ).join("");
+
+      const mainEl = document.getElementById("main");
+      if (activeGroup === "map") {
+        mainEl.innerHTML =
+          '<div class="flow-overview">' +
+          GROUPS.map(g => {
+            const list = SCREENS.filter(s => s.group === g.id);
+            return '<div class="flow-lane" style="border-left:5px solid ' + g.color + '">' +
+              '<h3>' + g.label + '</h3>' +
+              '<div class="flow-nodes">' +
+              list.map(s =>
+                '<button class="flow-card" onclick="selectScreen(\'' + s.id + '\')">' +
+                '<b>' + s.num + '. ' + s.name + '</b>' +
+                '<code>' + s.route + '</code>' +
+                '<small>→ Next: ' + s.to.map(x => BY_ID[x] ? BY_ID[x].name : x).join(", ") + '</small>' +
+                '</button>'
+              ).join("") +
+              '</div></div>';
+          }).join("") +
+          '</div>';
+        return;
+      }
+
+      const s = BY_ID[activeScreenId] || SCREENS[0];
+      const g = GROUP_BY_ID[s.group];
+      mainEl.innerHTML =
+        '<div class="card">' +
+          '<div class="spec-head">' +
+            '<div>' +
+              '<span class="badge" style="background:' + g.color + '">' + s.num + ' · ' + s.roles + '</span>' +
+              '<h2 class="title">' + s.name + '</h2>' +
+            '</div>' +
+            '<code class="route-code">' + s.route + '</code>' +
+          '</div>' +
+          '<p class="summary">' + s.summary + '</p>' +
+          '<div class="conn-bar">' +
+            '<div><div class="conn-lbl">Entered From (Incoming Screens)</div><div class="conn-list">' + pillHtml(s.from) + '</div></div>' +
+            '<div><div class="conn-lbl">Connects To (Outgoing Screens)</div><div class="conn-list">' + pillHtml(s.to) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card stage-box">' +
+          '<div class="vp-toggle">' +
+            '<span>UI Screen Design Layout (' + (viewport === "mobile" ? "Mobile 375px" : "Desktop Web") + ')</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="tab-btn ' + (viewport === "desktop" ? "active" : "") + '" onclick="toggleVp(\'desktop\')">Desktop</button>' +
+              '<button class="tab-btn ' + (viewport === "mobile" ? "active" : "") + '" onclick="toggleVp(\'mobile\')">Mobile</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stage-frame ' + (viewport === "mobile" ? "mobile" : "") + '">' + s.wireframe + '</div>' +
+        '</div>' +
+        '<div class="grid-features">' +
+          '<div class="card"><div class="conn-lbl">Working Functionality</div><ul class="feat-list">' + s.features.map(f => '<li>' + f + '</li>').join("") + '</ul></div>' +
+          '<div class="card"><div class="conn-lbl">Connected Backend APIs &amp; Guards</div><div class="api-box">' + s.api + '</div></div>' +
+        '</div>';
+    }
+    render();
+  </script>
+</body>
+</html>

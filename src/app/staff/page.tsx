@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { DeleteAccountCard } from "@/components/DeleteAccountCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getWorkspaceNavItems } from "@/lib/nav-config";
 
@@ -438,6 +439,8 @@ export default function StaffManagementPage() {
               Save My Profile
             </button>
           </form>
+
+          <DeleteAccountCard userRole={user.role} />
         </div>
       )}
     </AppShell>

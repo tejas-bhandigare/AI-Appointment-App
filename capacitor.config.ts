@@ -4,6 +4,7 @@ const serverUrl =
   process.env.CAPACITOR_SERVER_URL?.trim() || "http://10.27.250.54:3000";
 
 const isHttps = serverUrl.startsWith("https://");
+const isRelease = process.env.CAPACITOR_RELEASE === "true" || isHttps;
 
 const config: CapacitorConfig = {
   appId: "com.slotcraft.booking",
@@ -17,9 +18,9 @@ const config: CapacitorConfig = {
     allowNavigation: ["*"],
   },
   android: {
-    allowMixedContent: true,
+    allowMixedContent: !isRelease,
     captureInput: true,
-    webContentsDebuggingEnabled: true,
+    webContentsDebuggingEnabled: !isRelease,
   },
 };
 

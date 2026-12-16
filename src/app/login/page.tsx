@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
@@ -20,7 +20,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("deleted") === "1") {
+      setNotice("Your account and personal data have been permanently deleted.");
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -95,6 +102,12 @@ export default function LoginPage() {
             Enter your email and password to continue
           </p>
 
+          {notice && (
+            <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+              {notice}
+            </div>
+          )}
+
           {error && (
             <div className="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
               {error}
@@ -168,6 +181,11 @@ export default function LoginPage() {
               Create account
             </Link>
           </p>
+          <div className="mt-4 pt-4 border-t border-slate-100 flex justify-center gap-4 text-[11px] text-slate-500">
+            <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="hover:underline">Terms</Link>
+            <Link href="/delete-account" className="hover:underline">Delete Account</Link>
+          </div>
         </div>
       </div>
     </div>

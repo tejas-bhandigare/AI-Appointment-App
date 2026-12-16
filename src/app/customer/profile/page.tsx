@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell, NavItem } from "@/components/AppShell";
+import { DeleteAccountCard } from "@/components/DeleteAccountCard";
 
 const CUSTOMER_NAV: NavItem[] = [
   { label: "My Dashboard", href: "/customer/dashboard", icon: "dashboard" },
@@ -238,6 +239,8 @@ export default function CustomerProfilePage() {
           </button>
         </form>
       </div>
+
+      <DeleteAccountCard userRole={user.role} />
     </AppShell>
   );
 }

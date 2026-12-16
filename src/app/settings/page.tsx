@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { DeleteAccountCard } from "@/components/DeleteAccountCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getWorkspaceNavItems } from "@/lib/nav-config";
 import { CreditCard, Download, ShieldAlert } from "lucide-react";
@@ -66,9 +67,17 @@ export default function BusinessSettingsPage() {
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
   const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");
+  const [isNativeMobile, setIsNativeMobile] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) {
+      setIsNativeMobile(true);
+    }
+  }, []);
 
   async function loadAll() {
     const [bilRes, payRes, audRes] = await Promise.all([
@@ -173,7 +182,7 @@ export default function BusinessSettingsPage() {
           ["billing", "Subscription & Usage"],
           ["payments", `Payments & Refunds (${payments.length})`],
           ["audit", `Audit Logs (${auditLogs.length})`],
-          ["backup", "Data Backup"],
+          ["backup", "Backup & Account"],
         ].map(([k, label]) => (
           <button
             key={k}
@@ -272,13 +281,19 @@ export default function BusinessSettingsPage() {
                     <li>• Up to {plan.maxForms} custom forms</li>
                     <li>• {plan.aiMonthlyLimit} AI requests/month</li>
                   </ul>
-                  <button
-                    disabled={isCurrent}
-                    onClick={() => subscribe(plan.tier)}
-                    className="w-full py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-40"
-                  >
-                    {isCurrent ? "Active Plan" : `Switch to ${plan.name}`}
-                  </button>
+                  {isNativeMobile ? (
+                    <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center text-[11px] text-slate-600">
+                      {isCurrent ? "Active Plan" : "Manage SaaS plan upgrades via the web portal"}
+                    </div>
+                  ) : (
+                    <button
+                      disabled={isCurrent}
+                      onClick={() => subscribe(plan.tier)}
+                      className="w-full py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-40"
+                    >
+                      {isCurrent ? "Active Plan" : `Switch to ${plan.name}`}
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -359,17 +374,20 @@ export default function BusinessSettingsPage() {
       )}
 
       {tab === "backup" && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3 shadow-sm text-xs max-w-xl">
-          <h2 className="text-sm font-bold text-slate-900">Tenant Data Backup & Recovery</h2>
-          <p className="text-slate-600 leading-relaxed">
-            Export a complete JSON snapshot of your business profile, services, custom form schemas, availability rules, blocked dates, appointments, customer directory, and payment records.
-          </p>
-          <button
-            onClick={downloadBackup}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-hover"
-          >
-            <Download className="w-4 h-4" /> Export Tenant Backup (.json)
-          </button>
+        <div className="space-y-6 max-w-2xl">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3 shadow-sm text-xs">
+            <h2 className="text-sm font-bold text-slate-900">Tenant Data Backup &amp; Recovery</h2>
+            <p className="text-slate-600 leading-relaxed">
+              Export a complete JSON snapshot of your business profile, services, custom form schemas, availability rules, blocked dates, appointments, customer directory, and payment records.
+            </p>
+            <button
+              onClick={downloadBackup}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-hover"
+            >
+              <Download className="w-4 h-4" /> Export Tenant Backup (.json)
+            </button>
+          </div>
+          <DeleteAccountCard userRole={user.role} />
         </div>
       )}
     </AppShell>
